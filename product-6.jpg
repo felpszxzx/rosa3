@@ -1,0 +1,92 @@
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { whatsappLink, WA_MSG, trackWhatsApp, trackEvent } from "@/lib/site";
+
+const faqs = [
+  {
+    q: "As peças têm garantia?",
+    a: "Sim. Todas as nossas peças vêm com garantia. Se houver qualquer problema, é só nos chamar no WhatsApp — sem burocracia, a gente resolve.",
+  },
+  {
+    q: "Como funciona o atendimento?",
+    a: "É tudo pelo WhatsApp, com pessoas de verdade. Nenhum bot, nenhum menu automático. Você fala diretamente com quem cuida da loja e recebe atenção de verdade.",
+  },
+  {
+    q: "Vocês entregam na minha cidade?",
+    a: "Sim! Enviamos para qualquer cidade do Brasil pelos Correios e transportadoras parceiras. Assim que seu pedido sair, enviamos o código de rastreio.",
+  },
+  {
+    q: "Qual é a qualidade do banho de ouro?",
+    a: "Trabalhamos com fornecedores de qualidade, banho de ouro 18k em base selecionada. Antes de qualquer peça entrar no catálogo, ela passa pela nossa curadoria.",
+  },
+  {
+    q: "Como faço para comprar?",
+    a: "Simples: você escolhe a peça aqui no site ou pede sugestão, chama no WhatsApp e finalizamos juntos. Aceitamos Pix, cartão de crédito (parcelado) e boleto.",
+  },
+  {
+    q: "Posso comprar de presente? Tem embalagem especial?",
+    a: "Sim! Todas as peças saem em embalagem cuidada, ótima para presente. Se quiser uma mensagem personalizada ou algo especial, é só avisar no WhatsApp.",
+  },
+];
+
+export function FAQ() {
+  return (
+    <section id="faq" className="py-20 sm:py-28" aria-label="Perguntas frequentes">
+      <div className="mx-auto max-w-3xl px-4 sm:px-8">
+
+        {/* Cabeçalho */}
+        <div className="text-center">
+          <span className="text-xs uppercase tracking-[0.25em] text-[var(--gold)]">
+            Ficou com dúvida?
+          </span>
+          <h2 className="mt-3 font-display text-3xl font-light leading-tight sm:text-5xl">
+            Perguntas <em className="not-italic gold-gradient-text">frequentes</em>
+          </h2>
+          <p className="mt-4 text-muted-foreground">
+            Respondemos as dúvidas mais comuns com honestidade.
+          </p>
+        </div>
+
+        {/* Accordion */}
+        <Accordion type="single" collapsible className="mt-12 space-y-3">
+          {faqs.map((f, i) => (
+            <AccordionItem
+              key={i}
+              value={`item-${i}`}
+              className="overflow-hidden rounded-xl border border-border/70 bg-card px-5 transition-colors hover:border-[var(--gold)]/40"
+            >
+              <AccordionTrigger
+                className="py-5 text-left font-display text-lg text-foreground hover:no-underline"
+                onClick={() => trackEvent("faq_click", { question: f.q })}
+              >
+                {f.q}
+              </AccordionTrigger>
+              <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground">
+                {f.a}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+
+        {/* CTA para quem não encontrou resposta */}
+        <div className="mt-10 rounded-2xl border border-[var(--gold)]/30 bg-[var(--gold)]/5 p-6 text-center">
+          <p className="text-sm font-medium text-foreground">
+            Não encontrou o que procurava?
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Nossa equipe responde rápido — é só mandar uma mensagem.
+          </p>
+          <a
+            href={whatsappLink(WA_MSG.FAQ)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackWhatsApp("faq", "CTA FAQ")}
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--whatsapp)] px-6 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--whatsapp)]"
+          >
+            Perguntar no WhatsApp →
+          </a>
+        </div>
+
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,199 @@
+// ================================================================
+//  ROSA DO CAIRO — ARQUIVO DE CONFIGURAÇÃO CENTRAL
+//  ↓ Edite SOMENTE este arquivo antes de publicar.
+//  Todos os componentes lêem daqui — nada duplicado.
+// ================================================================
+
+import product1 from "@/assets/product-1.jpg";
+import product2 from "@/assets/product-2.jpg";
+import product3 from "@/assets/product-3.jpg";
+import product4 from "@/assets/product-4.jpg";
+import product5 from "@/assets/product-5.jpg";
+import product6 from "@/assets/product-6.jpg";
+
+// ----------------------------------------------------------------
+//  DADOS DO NEGÓCIO
+// ----------------------------------------------------------------
+export const SITE_CONFIG = {
+  BUSINESS_NAME:    "Rosa do Cairo Semijoias",
+  SITE_URL:         "https://www.rosadocairo.com.br", // ← seu domínio real
+  INSTAGRAM_URL:    "https://www.instagram.com/rosadocairosemijoias/",
+  INSTAGRAM_HANDLE: "@rosadocairosemijoias",
+  EMAIL:            "contato@rosadocairo.com.br",     // ← e-mail real
+  CNPJ:             "",                               // ← preencha quando tiver
+};
+
+// ----------------------------------------------------------------
+//  WHATSAPP — número e mensagens
+//  Número: 55 (Brasil) + 16 (DDD Ribeirão Preto) + 999488593
+// ----------------------------------------------------------------
+export const WHATSAPP_NUMBER = "5516999488593";
+
+// Mensagens organizadas por contexto
+export const WA_MSG = {
+  DEFAULT:     "Olá! Vim pelo site da Rosa do Cairo e gostaria de ver o catálogo de semijoias.",
+  CATALOG:     "Olá! Vim pelo site da Rosa do Cairo e gostaria de ver o catálogo completo.",
+  DOUBT:       "Olá! Vim pelo site da Rosa do Cairo e tenho uma dúvida. Podem me ajudar?",
+  FAQ:         "Olá! Vim pelo site da Rosa do Cairo e não encontrei a resposta para minha dúvida no FAQ.",
+  HOW:         "Olá! Vim pelo site da Rosa do Cairo e quero entender como funciona a compra.",
+  FLOAT:       "Olá! Vim pelo site da Rosa do Cairo e gostaria de conversar com vocês.",
+  FINAL_CTA:   "Olá! Vim pelo site da Rosa do Cairo e quero conhecer as peças. Podem me ajudar?",
+  TESTIMONIAL: "Olá! Vi os depoimentos no site da Rosa do Cairo e quero conhecer as peças.",
+  BENEFITS:    "Olá! Vim pelo site da Rosa do Cairo e tenho uma dúvida sobre os produtos.",
+  HOW_START:   "Olá! Vim pelo site da Rosa do Cairo e quero começar minha compra.",
+};
+
+/** Link de WhatsApp com mensagem padrão ou personalizada */
+export function whatsappLink(message: string = WA_MSG.DEFAULT): string {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+/**
+ * Link de WhatsApp com mensagem dinâmica para produto específico.
+ * Formato: "...interesse no produto [NOME] - Código [SKU] - Preço [PREÇO]..."
+ */
+export function whatsappProductLink(name: string, code: string, price: string): string {
+  const msg =
+    `Olá! Vim pelo site da Rosa do Cairo e tenho interesse no produto ${name}` +
+    ` - Código ${code} - Preço ${price}. Gostaria de mais informações.`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+}
+
+// ----------------------------------------------------------------
+//  RASTREAMENTO — GA4 · GTM · Meta Pixel
+//  ↓ Cole os IDs reais antes de publicar.
+//    Deixar vazio ("") desativa o script sem quebrar o site.
+//
+//  GA4_ID  → Painel GA4 > Administrador > Fluxos de dados > ID de medição
+//            Formato: G-XXXXXXXXXX
+//
+//  GTM_ID  → tagmanager.google.com > seu container > ID do contêiner
+//            Formato: GTM-XXXXXXX
+//
+//  PIXEL_ID → Meta Business Suite > Eventos > Pixel > ID do Pixel
+//             Formato: somente números, ex.: 1234567890123
+// ----------------------------------------------------------------
+export const TRACKING = {
+  GA4_ID:   "",   // ex.: "G-ABC123XYZ9"
+  GTM_ID:   "",   // ex.: "GTM-XXXXXXX"
+  PIXEL_ID: "",   // ex.: "1234567890123"
+};
+
+/**
+ * Dispara evento nos 3 sistemas simultaneamente.
+ * Seguro: não lança erro se gtag/dataLayer/fbq não existirem.
+ */
+export function trackEvent(
+  eventName: string,
+  params: Record<string, string> = {}
+): void {
+  if (typeof window === "undefined") return;
+  const w = window as any;
+
+  // GA4
+  if (typeof w.gtag === "function") {
+    w.gtag("event", eventName, params);
+  }
+  // GTM dataLayer
+  if (Array.isArray(w.dataLayer)) {
+    w.dataLayer.push({ event: eventName, ...params });
+  }
+  // Meta Pixel — usa "track" para eventos padrão, "trackCustom" para custom
+  if (typeof w.fbq === "function") {
+    const META_STANDARD = new Set([
+      "Lead", "Contact", "InitiateCheckout", "Purchase",
+      "ViewContent", "AddToCart", "Search",
+      "CompleteRegistration", "PageView",
+    ]);
+    if (META_STANDARD.has(eventName)) {
+      w.fbq("track", eventName, params);
+    } else {
+      w.fbq("trackCustom", eventName, params);
+    }
+  }
+}
+
+// ---- Atalhos para eventos compostos obrigatórios ---------------
+
+/** Clique em qualquer botão de WhatsApp */
+export function trackWhatsApp(location: string, label: string, isLead = false): void {
+  trackEvent("whatsapp_click", { location, label });
+  trackEvent("Contact", { location, label });
+  if (isLead) trackEvent("Lead", { content_name: label });
+}
+
+/** Interesse em produto específico */
+export function trackProductInterest(name: string, code: string, price: string): void {
+  trackEvent("product_interest",  { product_name: name, product_code: code, price });
+  trackEvent("ViewContent",       { content_name: name, content_ids: code, currency: "BRL" });
+}
+
+// ----------------------------------------------------------------
+//  CATÁLOGO DE PRODUTOS
+//  Estrutura pronta para integração futura com API/CRM.
+//  badge: use somente se a informação for real.
+//  originalPrice: use somente quando houver promoção real.
+// ----------------------------------------------------------------
+export interface Product {
+  id: string;
+  code: string;           // SKU visível na página
+  name: string;
+  category: string;
+  price: string;
+  originalPrice?: string; // preço riscado — use só com promoção real
+  image: string;
+  badge?: string;         // ex.: "Novidade" | "Destaque"
+}
+
+export const products: Product[] = [
+  {
+    id: "1",
+    code: "RC-001",
+    name: "Colar Coração Dourado",
+    category: "Colares",
+    price: "R$ 129,90",
+    image: product1,
+    badge: "Destaque",
+  },
+  {
+    id: "2",
+    code: "RC-002",
+    name: "Argolas Pérola Cairo",
+    category: "Brincos",
+    price: "R$ 159,90",
+    image: product2,
+  },
+  {
+    id: "3",
+    code: "RC-003",
+    name: "Bracelete Cristal",
+    category: "Pulseiras",
+    price: "R$ 189,90",
+    image: product3,
+    badge: "Novidade",
+  },
+  {
+    id: "4",
+    code: "RC-004",
+    name: "Trio de Anéis Luxe",
+    category: "Anéis",
+    price: "R$ 149,90",
+    image: product4,
+  },
+  {
+    id: "5",
+    code: "RC-005",
+    name: "Colar Riviera Brilho",
+    category: "Colares",
+    price: "R$ 249,90",
+    image: product5,
+  },
+  {
+    id: "6",
+    code: "RC-006",
+    name: "Brincos Gota de Pérola",
+    category: "Brincos",
+    price: "R$ 139,90",
+    image: product6,
+  },
+];
